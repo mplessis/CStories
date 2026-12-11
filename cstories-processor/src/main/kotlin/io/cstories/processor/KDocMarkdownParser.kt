@@ -138,33 +138,33 @@ internal object KDocMarkdownParser {
      * whitespace after that single space is intentional content indentation
      * (e.g. inside a fenced code block) and must be preserved as-is.
      *
-     * Only used as a fallback for raw doc comments that still carry their
-     * literal `*` gutter (e.g. in unit tests). KSP's `KSDeclaration.docString`
-     * already strips the `/** */` delimiters and the `*` markers themselves,
-     * leaving each line with a single leading space (the former gutter gap)
-     * plus any original extra indentation — see [stripLeadingMarker].
+     * Only applied to raw doc comments that still carry their literal `*`
+     * gutter (e.g. in unit tests). KSP's `KSDeclaration.docString` already
+     * strips the `/** */` delimiters and the `*` markers themselves, leaving
+     * each line with a single leading space (the former gutter gap) plus any
+     * original extra indentation. Applying this regex there would eat the
+     * first `*` of Markdown content such as `**bold**` or `* item`.
      */
     private val kdocLinePrefixRegex = Regex("^\\s*\\*\\s?")
 
-    /** Strips `/** */` delimiters and per-line ` * ` continuation markers from a raw doc comment. */
+    /**
+     * Strips `/** */` delimiters and per-line ` * ` continuation markers from a
+     * raw doc comment, or only the single leading gutter space from KSP's
+     * already-normalized `docString`.
+     */
     internal fun cleanDocString(raw: String): String {
         var text = raw.trim()
-        if (text.startsWith("/**")) text = text.removePrefix("/**")
+        val isRawComment = text.startsWith("/**")
+        if (isRawComment) text = text.removePrefix("/**")
         if (text.endsWith("*/")) text = text.removeSuffix("*/")
         return text.lineSequence()
-            .map(::stripLeadingMarker)
+            .map { line -> if (isRawComment) stripRawMarker(line) else line.removePrefix(" ").trimEnd() }
             .joinToString("\n")
             .trim()
     }
 
-    /**
-     * Removes a single KDoc line's leading marker, preserving any further
-     * indentation. Handles both a raw doc comment that still has its literal
-     * `*` gutter (e.g. `"* text"`, stripped via [kdocLinePrefixRegex]) and
-     * KSP's already-normalized `docString` (only a single leading space to
-     * drop, no `*` present).
-     */
-    private fun stripLeadingMarker(line: String): String {
+    /** Removes a raw doc comment line's `*` gutter, preserving any further indentation. */
+    private fun stripRawMarker(line: String): String {
         val match = kdocLinePrefixRegex.find(line)
         return if (match != null) line.substring(match.value.length).trimEnd() else line.removePrefix(" ").trimEnd()
     }

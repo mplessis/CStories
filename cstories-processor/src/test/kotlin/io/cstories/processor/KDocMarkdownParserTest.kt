@@ -120,6 +120,24 @@ class KDocMarkdownParserTest {
     }
 
     @Test
+    fun `keeps leading bold, italic and bullet markers from a KSP doc string`() {
+        val kspDocString = "\n **Note:** read this.\n\n *Italic* start.\n\n * one\n * two\n "
+
+        val result = KDocMarkdownParser.parse(kspDocString)
+
+        assertEquals("**Note:** read this.\n\n*Italic* start.\n\n* one\n* two", result?.markdown)
+    }
+
+    @Test
+    fun `preserves code indentation inside a fenced code block from a KSP doc string`() {
+        val kspDocString = "\n ```kotlin\n PrimaryButton(\n     text = \"Ok\",\n )\n ```\n "
+
+        val result = KDocMarkdownParser.parse(kspDocString)
+
+        assertEquals("```kotlin\nPrimaryButton(\n    text = \"Ok\",\n)\n```", result?.markdown)
+    }
+
+    @Test
     fun `enriches a param with enum values`() {
         val result = KDocMarkdownParser.parse(
             """
