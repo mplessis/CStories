@@ -13,6 +13,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import java.io.File
+import java.util.Properties
 import java.util.jar.JarFile
 
 abstract class CStoriesAggregateTask : DefaultTask() {
@@ -56,6 +57,20 @@ abstract class CStoriesAggregateTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val homeMarkdownFile: ConfigurableFileCollection
 
+    /** Name of the documented library, displayed with its version in the catalog sidebar. */
+    @get:Optional
+    @get:Input
+    abstract val libraryName: Property<String>
+
+    /**
+     * Ordered candidate `gradle.properties` files (module first, then root)
+     * the library `version` is read from. The first file declaring a usable
+     * value wins; files may be missing.
+     */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val versionPropertiesFiles: ConfigurableFileCollection
+
     @TaskAction
     fun generate() {
         val registries = runtimeClasspath.files
@@ -76,7 +91,7 @@ abstract class CStoriesAggregateTask : DefaultTask() {
 
         val packagePath = packageName.get().replace('.', '/')
         val homeMarkdown = homeMarkdownFile.files.firstOrNull(File::isFile)?.readText()
-        val registrySource = buildRegistrySource(registries, homeMarkdown)
+        val registrySource = buildRegistrySource(registries, homeMarkdown, readLibraryVersion())
 
         if (generateWasmJsEntryPoint.get()) {
             val wasmJsKotlinDir = File(wasmJsOutputDirectory.get().asFile, packagePath).apply { mkdirs() }
@@ -124,7 +139,18 @@ abstract class CStoriesAggregateTask : DefaultTask() {
         }
     }
 
-    private fun buildRegistrySource(registries: List<String>, homeMarkdown: String?): String {
+    private fun readLibraryVersion(): String? =
+        versionPropertiesFiles.files
+            .asSequence()
+            .filter(File::isFile)
+            .mapNotNull { file ->
+                val properties = Properties().apply { file.reader().use(::load) }
+                properties.getProperty(VERSION_PROPERTY)?.trim()
+                    ?.takeIf { it.isNotEmpty() && it != UNSPECIFIED_VERSION }
+            }
+            .firstOrNull()
+
+    private fun buildRegistrySource(registries: List<String>, homeMarkdown: String?, libraryVersion: String?): String {
         val entriesInitializer = if (registries.isEmpty()) {
             "emptyList()"
         } else {
@@ -141,9 +167,16 @@ abstract class CStoriesAggregateTask : DefaultTask() {
             |        $entriesInitializer
             |
             |    val homeMarkdown: String? = ${homeMarkdownInitializer(homeMarkdown)}
+            |
+            |    val libraryName: String? = ${nullableStringLiteral(libraryName.orNull)}
+            |
+            |    val libraryVersion: String? = ${nullableStringLiteral(libraryVersion)}
             |}
         """.trimMargin()
     }
+
+    private fun nullableStringLiteral(value: String?): String =
+        value?.let { "\"${it.escapeKotlinString()}\"" } ?: "null"
 
     /**
      * Kotlin expression for the home page Markdown. The text is split into
@@ -172,7 +205,12 @@ abstract class CStoriesAggregateTask : DefaultTask() {
             |@OptIn(ExperimentalComposeUiApi::class)
             |fun main() {
             |    ComposeViewport(document.body!!) {
-            |        CStoriesApp(AllStoriesRegistry.entries$themeWrapperArg, homeMarkdown = AllStoriesRegistry.homeMarkdown)
+            |        CStoriesApp(
+            |            AllStoriesRegistry.entries$themeWrapperArg,
+            |            homeMarkdown = AllStoriesRegistry.homeMarkdown,
+            |            libraryName = AllStoriesRegistry.libraryName,
+            |            libraryVersion = AllStoriesRegistry.libraryVersion,
+            |        )
             |    }
             |}
         """.trimMargin()
@@ -208,7 +246,12 @@ abstract class CStoriesAggregateTask : DefaultTask() {
             |            icon = cstoriesDesktopWindowIcon(),
             |        ) {
             |            window.minimumSize = Dimension(1600, 1200)
-            |            CStoriesApp(AllStoriesRegistry.entries$themeWrapperArg, homeMarkdown = AllStoriesRegistry.homeMarkdown)
+            |            CStoriesApp(
+            |                AllStoriesRegistry.entries$themeWrapperArg,
+            |                homeMarkdown = AllStoriesRegistry.homeMarkdown,
+            |                libraryName = AllStoriesRegistry.libraryName,
+            |                libraryVersion = AllStoriesRegistry.libraryVersion,
+            |            )
             |        }
             |    }
             |}
@@ -272,5 +315,7 @@ abstract class CStoriesAggregateTask : DefaultTask() {
         const val REGISTRIES_MANIFEST_PATH = "META-INF/cstories/registries.txt"
         const val THEME_WRAPPER_MANIFEST_PATH = "META-INF/cstories/theme-wrapper.txt"
         const val HOME_MARKDOWN_CHUNK_SIZE = 8_000
+        const val VERSION_PROPERTY = "version"
+        const val UNSPECIFIED_VERSION = "unspecified"
     }
 }
