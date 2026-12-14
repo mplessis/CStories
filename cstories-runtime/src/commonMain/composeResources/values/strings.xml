@@ -15,6 +15,7 @@
     <string name="device_preview_mobile_model">Mobile device</string>
 
     <string name="sidebar_search_placeholder">Search for a story…</string>
+    <string name="sidebar_library_version">%1$s v%2$s</string>
 
     <string name="promo_title">Watch mode</string>
     <string name="promo_description">The %1$s command automatically rebuilds the catalog whenever a story changes. Copy and run it in your terminal from the project's root directory.

@@ -70,6 +70,8 @@ internal fun Sidebar(
     isHomeSelected: Boolean,
     onHomeClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    libraryName: String? = null,
+    libraryVersion: String? = null,
 ) {
     Column(
         modifier = modifier
@@ -77,6 +79,15 @@ internal fun Sidebar(
             .padding(horizontal = 14.dp, vertical = 20.dp),
     ) {
         Brand(onClick = onHomeClick)
+        libraryVersionLabel(libraryName, libraryVersion)?.let { label ->
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = label,
+                color = CStoriesColors.textMuted,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
         Spacer(Modifier.height(18.dp))
         SearchField(
             value = query,
@@ -109,6 +120,12 @@ internal fun Sidebar(
             PromoCard()
         }
     }
+}
+
+@Composable
+private fun libraryVersionLabel(libraryName: String?, libraryVersion: String?): String? {
+    if (libraryName.isNullOrBlank() || libraryVersion.isNullOrBlank()) return null
+    return stringResource(Res.string.sidebar_library_version, libraryName, libraryVersion.removePrefix("v"))
 }
 
 internal fun filterTree(tree: List<TreeNode>, query: String): List<TreeNode> {

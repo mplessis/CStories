@@ -47,6 +47,8 @@ fun CStoriesApp(
     stories: List<StoryEntry>,
     themeWrapper: CStoriesThemeWrapper = DefaultCStoriesThemeWrapper,
     homeMarkdown: String? = null,
+    libraryName: String? = null,
+    libraryVersion: String? = null,
 ) {
     val tree = remember(stories) { buildTree(stories) }
     var query by remember { mutableStateOf("") }
@@ -77,6 +79,8 @@ fun CStoriesApp(
                         onQueryChange = { query = it },
                         isHomeSelected = selected == null,
                         onHomeClick = { selected = null },
+                        libraryName = libraryName,
+                        libraryVersion = libraryVersion,
                         modifier = Modifier
                             .width(effectiveSidebarWidth)
                             .fillMaxHeight(),
