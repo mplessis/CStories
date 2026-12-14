@@ -1,10 +1,26 @@
 package io.cstories.runtime
 
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
@@ -13,24 +29,40 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.cstories.runtime.resources.*
+import io.cstories.runtime.resources.Res
+import io.cstories.runtime.resources.home_title
+import io.cstories.runtime.resources.logo
+import io.cstories.runtime.resources.promo_copied_button
+import io.cstories.runtime.resources.promo_description
+import io.cstories.runtime.resources.promo_title
+import io.cstories.runtime.resources.promo_watch_button
+import io.cstories.runtime.resources.sidebar_group_story_count_description
+import io.cstories.runtime.resources.sidebar_library_version
+import io.cstories.runtime.resources.sidebar_library_version_number
+import io.cstories.runtime.resources.sidebar_search_placeholder
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -88,7 +120,6 @@ internal fun Sidebar(
                 text = label,
                 color = CStoriesColors.textMuted,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
             )
         }
         Spacer(Modifier.height(18.dp))
@@ -128,13 +159,18 @@ internal fun Sidebar(
 @Composable
 private fun libraryVersionLabel(libraryName: String?, libraryVersion: String?): AnnotatedString? {
     if (libraryName.isNullOrBlank() || libraryVersion.isNullOrBlank()) return null
-    val version = stringResource(Res.string.sidebar_library_version_number, libraryVersion.removePrefix("v"))
+    val version =
+        stringResource(Res.string.sidebar_library_version_number, libraryVersion.removePrefix("v"))
     val label = stringResource(Res.string.sidebar_library_version, libraryName, version)
     val versionStart = label.lastIndexOf(version)
     return buildAnnotatedString {
         append(label)
         if (versionStart >= 0) {
-            addStyle(SpanStyle(color = CStoriesColors.primary), versionStart, versionStart + version.length)
+            addStyle(
+                SpanStyle(color = CStoriesColors.primary, fontWeight = FontWeight.Bold),
+                versionStart,
+                versionStart + version.length
+            )
         }
     }
 }
@@ -383,7 +419,8 @@ private fun GroupHeaderRow(
 
 @Composable
 private fun StoryCountBadge(count: Int) {
-    val description = pluralStringResource(Res.plurals.sidebar_group_story_count_description, count, count)
+    val description =
+        pluralStringResource(Res.plurals.sidebar_group_story_count_description, count, count)
     Text(
         text = count.toString(),
         color = CStoriesColors.textFaint,
@@ -476,7 +513,9 @@ private fun PromoCard() {
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = if (copied) stringResource(Res.string.promo_copied_button) else stringResource(Res.string.promo_watch_button),
+                text = if (copied) stringResource(Res.string.promo_copied_button) else stringResource(
+                    Res.string.promo_watch_button
+                ),
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.Bold,
             )
