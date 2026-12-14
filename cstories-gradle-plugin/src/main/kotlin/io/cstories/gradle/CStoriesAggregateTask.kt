@@ -48,6 +48,10 @@ abstract class CStoriesAggregateTask : DefaultTask() {
     @get:Input
     abstract val generateDesktopEntryPoint: Property<Boolean>
 
+    /** Whether the generated wasmJs catalog shows the "Watch mode" promo card in its sidebar. */
+    @get:Input
+    abstract val showWatchModePromo: Property<Boolean>
+
     /**
      * Candidate location of the optional `CSTORIES.md` home page introduction.
      * Declared as a file collection so that the file may be missing, and that
@@ -210,6 +214,7 @@ abstract class CStoriesAggregateTask : DefaultTask() {
             |            homeMarkdown = AllStoriesRegistry.homeMarkdown,
             |            libraryName = AllStoriesRegistry.libraryName,
             |            libraryVersion = AllStoriesRegistry.libraryVersion,
+            |            showWatchModePromo = ${showWatchModePromo.get()},
             |        )
             |    }
             |}

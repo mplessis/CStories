@@ -126,6 +126,7 @@ class CStoriesGradlePlugin : Plugin<Project> {
             )
             generateWasmJsEntryPoint.set(hasWasmJs)
             generateDesktopEntryPoint.set(hasJvm)
+            showWatchModePromo.set(!isWebExportRequested(project))
             wasmJsOutputDirectory.set(project.layout.buildDirectory.dir(WASM_JS_OUTPUT_PATH))
             desktopOutputDirectory.set(project.layout.buildDirectory.dir(DESKTOP_OUTPUT_PATH))
             webResourcesDirectory.set(project.layout.buildDirectory.dir(WEB_RESOURCES_PATH))
@@ -281,16 +282,30 @@ class CStoriesGradlePlugin : Plugin<Project> {
      */
     private fun registerExportWebTask(project: Project) {
         val productionDistDir = project.layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
-        project.tasks.register("cstoriesExportWeb", org.gradle.api.tasks.bundling.Zip::class.java) {
+        project.tasks.register(EXPORT_WEB_TASK_NAME, org.gradle.api.tasks.bundling.Zip::class.java) {
             group = "cstories"
             description = "Packages the wasmJs production distribution as a zip ready to host anywhere"
-            dependsOn("wasmJsBrowserDistribution")
+            dependsOn(WASM_JS_DISTRIBUTION_TASK_NAME)
             from(productionDistDir)
             archiveFileName.set("${project.name}-web.zip")
             destinationDirectory.set(project.layout.buildDirectory.dir("cstories"))
         }
     }
+
+    /**
+     * Whether a web export was requested on the command line. The dev run
+     * and the production distribution share the same wasmJs compilation, so
+     * this can only be decided from the requested task names. Gradle task
+     * name abbreviations (e.g. `cEW`) are not recognized.
+     */
+    private fun isWebExportRequested(project: Project): Boolean =
+        project.gradle.startParameter.taskNames
+            .map { it.substringAfterLast(':') }
+            .any { it == EXPORT_WEB_TASK_NAME || it == WASM_JS_DISTRIBUTION_TASK_NAME }
 }
+
+private const val EXPORT_WEB_TASK_NAME = "cstoriesExportWeb"
+private const val WASM_JS_DISTRIBUTION_TASK_NAME = "wasmJsBrowserDistribution"
 
 private const val WASM_JS_OUTPUT_PATH = "generated/cstories/wasmJsMain/kotlin"
 private const val DESKTOP_OUTPUT_PATH = "generated/cstories/jvmMain/kotlin"
