@@ -49,6 +49,7 @@ fun CStoriesApp(
     homeMarkdown: String? = null,
     libraryName: String? = null,
     libraryVersion: String? = null,
+    showWatchModePromo: Boolean = true,
 ) {
     val tree = remember(stories) { buildTree(stories) }
     var query by remember { mutableStateOf("") }
@@ -81,6 +82,7 @@ fun CStoriesApp(
                         onHomeClick = { selected = null },
                         libraryName = libraryName,
                         libraryVersion = libraryVersion,
+                        showWatchModePromo = showWatchModePromo,
                         modifier = Modifier
                             .width(effectiveSidebarWidth)
                             .fillMaxHeight(),

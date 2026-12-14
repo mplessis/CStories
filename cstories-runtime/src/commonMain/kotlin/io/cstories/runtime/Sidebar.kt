@@ -107,6 +107,7 @@ internal fun Sidebar(
     modifier: Modifier = Modifier,
     libraryName: String? = null,
     libraryVersion: String? = null,
+    showWatchModePromo: Boolean = true,
 ) {
     Column(
         modifier = modifier
@@ -149,7 +150,7 @@ internal fun Sidebar(
                 )
             }
         }
-        if (!isHotReloadActive()) {
+        if (showWatchModePromo && !isHotReloadActive()) {
             Spacer(Modifier.height(14.dp))
             PromoCard()
         }
