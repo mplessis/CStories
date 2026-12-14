@@ -4,7 +4,7 @@
 
 ### Added
 
-- The sidebar shows `<project> vX.Y.Z` under the logo. The version is the `version` property of the `gradle.properties`
+- The sidebar shows `<project> - vX.Y.Z` under the logo. The version is the `version` property of the `gradle.properties`
   of the module applying `dev.cstories.gradle`, falling back to the root `gradle.properties`. Nothing is shown when no
   version is declared.
 

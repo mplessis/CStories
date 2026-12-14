@@ -57,7 +57,7 @@ est lu à la construction du catalogue : une modification est prise en compte au
 
 ## Afficher la version de la bibliothèque
 
-La sidebar affiche `<projet> vX.Y.Z` sous le logo, où `<projet>` est le nom du projet Gradle racine. La version est la
+La sidebar affiche `<projet> - vX.Y.Z` sous le logo, où `<projet>` est le nom du projet Gradle racine. La version est la
 propriété `version` lue dans le premier de ces fichiers qui déclare une valeur non vide (autre que `unspecified`) :
 
 1. le `gradle.properties` du module qui applique `dev.cstories.gradle` ;

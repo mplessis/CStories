@@ -56,7 +56,7 @@ when the catalog is built, so editing it is picked up by the next build, includi
 
 ## Show the library version
 
-The sidebar shows `<project> vX.Y.Z` under the logo, where `<project>` is the name of the root Gradle project. The
+The sidebar shows `<project> - vX.Y.Z` under the logo, where `<project>` is the name of the root Gradle project. The
 version is the `version` property read from the first of these files that declares a non-blank value (other than
 `unspecified`):
 
