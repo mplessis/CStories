@@ -54,3 +54,17 @@ Le design system CStories rassemble les composants Compose partagés par nos app
 
 Le fichier est optionnel : sans lui, la page d'accueil n'affiche que la liste des composants. Son nom est fixe, et il
 est lu à la construction du catalogue : une modification est prise en compte au build suivant, y compris en mode watch.
+
+## Afficher la version de la bibliothèque
+
+La sidebar affiche `<projet> vX.Y.Z` sous le logo, où `<projet>` est le nom du projet Gradle racine. La version est la
+propriété `version` lue dans le premier de ces fichiers qui déclare une valeur non vide (autre que `unspecified`) :
+
+1. le `gradle.properties` du module qui applique `dev.cstories.gradle` ;
+2. le `gradle.properties` à la racine du build.
+
+```properties
+version=1.4.0
+```
+
+Les autres fichiers (par exemple dans des répertoires intermédiaires) ne sont pas lus. Sans version, rien n'est affiché.

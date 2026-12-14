@@ -53,3 +53,18 @@ The CStories design system gathers the Compose components shared by our applicat
 
 The file is optional: without it, the home page only shows the list of components. The file name is fixed and is read
 when the catalog is built, so editing it is picked up by the next build, including in watch mode.
+
+## Show the library version
+
+The sidebar shows `<project> vX.Y.Z` under the logo, where `<project>` is the name of the root Gradle project. The
+version is the `version` property read from the first of these files that declares a non-blank value (other than
+`unspecified`):
+
+1. the `gradle.properties` of the module that applies `dev.cstories.gradle`;
+2. the `gradle.properties` at the root of the build.
+
+```properties
+version=1.4.0
+```
+
+Other files (for example in intermediate directories) are not read. Without any version, nothing is displayed.
