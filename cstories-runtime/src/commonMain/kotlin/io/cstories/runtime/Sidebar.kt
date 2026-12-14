@@ -160,6 +160,7 @@ private fun Brand(onClick: (() -> Unit)?) {
     Image(
         painter = painterResource(Res.drawable.logo),
         contentDescription = null,
+        alignment = Alignment.CenterStart,
         modifier = Modifier
             .size(72.dp)
             .then(clickModifier),
@@ -207,7 +208,6 @@ private fun SearchField(value: String, onValueChange: (String) -> Unit) {
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier
-            .padding(horizontal = 4.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(CStoriesRadii.sm))
             .background(CStoriesColors.surfaceMuted)
