@@ -22,7 +22,10 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -123,9 +126,17 @@ internal fun Sidebar(
 }
 
 @Composable
-private fun libraryVersionLabel(libraryName: String?, libraryVersion: String?): String? {
+private fun libraryVersionLabel(libraryName: String?, libraryVersion: String?): AnnotatedString? {
     if (libraryName.isNullOrBlank() || libraryVersion.isNullOrBlank()) return null
-    return stringResource(Res.string.sidebar_library_version, libraryName, libraryVersion.removePrefix("v"))
+    val version = stringResource(Res.string.sidebar_library_version_number, libraryVersion.removePrefix("v"))
+    val label = stringResource(Res.string.sidebar_library_version, libraryName, version)
+    val versionStart = label.lastIndexOf(version)
+    return buildAnnotatedString {
+        append(label)
+        if (versionStart >= 0) {
+            addStyle(SpanStyle(color = CStoriesColors.primary), versionStart, versionStart + version.length)
+        }
+    }
 }
 
 internal fun filterTree(tree: List<TreeNode>, query: String): List<TreeNode> {
