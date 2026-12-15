@@ -1,18 +1,22 @@
 package io.cstories.runtime
 
+import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -113,20 +117,32 @@ internal fun ChangelogDialog(
                     .background(CStoriesColors.surfaceMuted),
             ) {
                 ChangelogHeader(onDismiss = onDismiss)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    document.introduction?.let { introduction ->
-                        MarkdownText(markdown = introduction, modifier = Modifier.fillMaxWidth())
+                val scrollState = rememberScrollState()
+                Box {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(scrollState)
+                            .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        document.introduction?.let { introduction ->
+                            MarkdownText(markdown = introduction, modifier = Modifier.fillMaxWidth())
+                        }
+                        document.releases.forEach { release ->
+                            ChangelogReleaseCard(
+                                release = release,
+                                isCurrent = isCurrentRelease(release.title, libraryVersion),
+                            )
+                        }
                     }
-                    document.releases.forEach { release ->
-                        ChangelogReleaseCard(
-                            release = release,
-                            isCurrent = isCurrentRelease(release.title, libraryVersion),
+                    if (scrollState.maxValue > 0) {
+                        VerticalScrollbar(
+                            adapter = rememberScrollbarAdapter(scrollState),
+                            modifier = Modifier
+                                .align(Alignment.CenterEnd)
+                                .fillMaxHeight()
+                                .padding(end = 4.dp, bottom = 12.dp),
                         )
                     }
                 }
