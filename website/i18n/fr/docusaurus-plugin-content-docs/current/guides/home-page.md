@@ -38,8 +38,17 @@ lib/stories/
 └── src/
 ```
 
-Son contenu s'affiche en haut de la page d'accueil. Il supporte le même Markdown que la documentation des composants :
-titres, listes, tableaux, gras, code inline et blocs de code (avec un bouton de copie).
+Son contenu s'affiche en haut de la page d'accueil. Il supporte les titres, listes à puces et numérotées, tableaux,
+gras, italique, code inline, blocs de code (avec un bouton de copie), liens (`[texte](https://…)` ou `<https://…>`) et
+citations, y compris les alertes GitHub :
+
+```markdown
+> [!WARNING]
+> `DemoButton(enabled = …)` est déprécié, utilisez `DemoButton(state = …)`.
+```
+
+Les cinq types d'alerte GitHub sont supportés : `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` et `[!CAUTION]`.
+Chacun s'affiche avec son icône et sa couleur.
 
 ```markdown
 # Design system CStories
@@ -94,7 +103,8 @@ niveau 2 ou 3 à l'intérieur d'une version :
 
 La version dont le titre correspond à la version de la bibliothèque (en ignorant un préfixe `v` et les crochets de
 Keep a Changelog, par exemple `# [1.4.0] - 2026-12-01`) est mise en avant avec un badge **Current**. Le texte placé
-avant le premier titre est affiché en haut de la fenêtre. Les titres situés dans des blocs de code sont ignorés.
+avant le premier titre est affiché en haut de la fenêtre. Les titres situés dans des blocs de code sont ignorés. Les notes de version supportent le même Markdown que
+`CSTORIES.md`, y compris les liens et les alertes GitHub.
 
 Le fichier est optionnel : sans lui, aucun bouton n'est affiché. Comme `CSTORIES.md`, son nom et son emplacement sont
 fixes (un `CHANGELOG.md` à la racine du build n'est pas lu), et il est lu à la construction du catalogue.

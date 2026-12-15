@@ -10,6 +10,9 @@
 - Release notes: a `CHANGELOG.md` at the root of the module applying `dev.cstories.gradle`, with one level-1 heading
   (`# 1.2.0`) per version, adds a **Release notes** button next to the library version in the sidebar. Clicking it
   opens the release notes in a dialog, the version matching the library version being marked as **Current**.
+- Markdown (`CSTORIES.md`, release notes): `>` blockquotes and GitHub alerts (`> [!NOTE]`,
+  `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), displayed with an icon and a color per type.
+- Markdown: external links `[label](https://…)`, `[label](mailto:…)` and `<https://…>`, opened in the browser.
 
 ## 2.3.0
 

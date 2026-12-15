@@ -37,8 +37,17 @@ lib/stories/
 └── src/
 ```
 
-Its content is displayed at the top of the home page. It supports the same Markdown as the component documentation:
-headings, bulleted and numbered lists, tables, bold, italics, inline code and fenced code blocks (with a copy button).
+Its content is displayed at the top of the home page. It supports headings, bulleted and numbered lists, tables, bold,
+italics, inline code, fenced code blocks (with a copy button), links (`[label](https://…)` or `<https://…>`) and
+blockquotes, including GitHub alerts:
+
+```markdown
+> [!WARNING]
+> `DemoButton(enabled = …)` is deprecated, use `DemoButton(state = …)`.
+```
+
+The five GitHub alert types are supported: `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]`. Each
+one is displayed with its own icon and color.
 
 ```markdown
 # CStories design system
@@ -94,7 +103,8 @@ inside a version:
 
 The version whose heading matches the library version (ignoring a `v` prefix and Keep a Changelog brackets, for example
 `# [1.4.0] - 2026-12-01`) is highlighted with a **Current** badge. Text before the first heading is shown at the top of
-the dialog. Headings inside fenced code blocks are ignored.
+the dialog. Headings inside fenced code blocks are ignored. Release notes support the same Markdown as `CSTORIES.md`,
+including links and GitHub alerts.
 
 The file is optional: without it, no button is displayed. Like `CSTORIES.md`, its name and location are fixed (a
 `CHANGELOG.md` at the root of the build is not read), and it is read when the catalog is built.
