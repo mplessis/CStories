@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -97,6 +99,7 @@ fun Sidebar(
  * filtered. When [onHomeClick] is set, a "Home" entry is shown and the logo
  * navigates to it.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Sidebar(
     tree: List<TreeNode>,
@@ -121,9 +124,10 @@ internal fun Sidebar(
         val versionLabel = libraryVersionLabel(libraryName, libraryVersion)
         if (versionLabel != null || onChangelogClick != null) {
             Spacer(Modifier.height(6.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            FlowRow(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 versionLabel?.let { label ->
                     Text(
@@ -171,16 +175,28 @@ internal fun Sidebar(
 
 @Composable
 private fun ChangelogButton(onClick: () -> Unit) {
-    Icon(
-        imageVector = Icons.Outlined.NewReleases,
-        contentDescription = stringResource(Res.string.sidebar_open_changelog),
-        tint = CStoriesColors.primary,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .clip(CircleShape)
+            .background(CStoriesColors.primary.copy(alpha = 0.1f))
             .clickable(onClick = onClick)
-            .padding(3.dp)
-            .size(14.dp),
-    )
+            .padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.NewReleases,
+            contentDescription = null,
+            tint = CStoriesColors.primary,
+            modifier = Modifier.size(12.dp),
+        )
+        Text(
+            text = stringResource(Res.string.sidebar_open_changelog),
+            color = CStoriesColors.primary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
 }
 
 @Composable

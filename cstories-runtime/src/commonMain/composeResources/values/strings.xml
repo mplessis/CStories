@@ -17,7 +17,7 @@
     <string name="sidebar_search_placeholder">Search for a story…</string>
     <string name="sidebar_library_version">%1$s - %2$s</string>
     <string name="sidebar_library_version_number">v%1$s</string>
-    <string name="sidebar_open_changelog">Open the release notes</string>
+    <string name="sidebar_open_changelog">Release notes</string>
 
     <string name="changelog_title">Release notes</string>
     <string name="changelog_close">Close the release notes</string>
