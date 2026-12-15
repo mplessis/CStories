@@ -27,9 +27,7 @@ object CStoriesColors {
     val error = Color(0xFFDC2626)
     val errorBg = Color(0xFFFEE2E2)
     val info = Color(0xFF2563EB)
-    val infoBg = Color(0xFFDBEAFE)
     val important = Color(0xFF7C3AED)
-    val importantBg = Color(0xFFEDE9FE)
 
     /** Checkerboard background for the canvas stage (mimics Photoshop's transparency grid). */
     val checkerLightA = Color(0xFFFFFFFF)

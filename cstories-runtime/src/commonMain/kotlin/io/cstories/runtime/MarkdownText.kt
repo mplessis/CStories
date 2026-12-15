@@ -152,24 +152,18 @@ private fun MarkdownBlockView(block: MarkdownBlock, onLink: (String) -> Unit) {
     }
 }
 
-private class AlertStyle(val color: Color, val background: Color, val icon: ImageVector, val title: StringResource)
+private class AlertStyle(val color: Color, val icon: ImageVector, val title: StringResource) {
+    val background: Color get() = color.copy(alpha = ALERT_BACKGROUND_ALPHA)
+}
+
+private const val ALERT_BACKGROUND_ALPHA = 0.06f
 
 private fun alertStyle(kind: AlertKind): AlertStyle = when (kind) {
-    AlertKind.Note -> AlertStyle(CStoriesColors.info, CStoriesColors.infoBg, Icons.Outlined.Info, Res.string.markdown_alert_note)
-    AlertKind.Tip -> AlertStyle(CStoriesColors.success, CStoriesColors.successBg, Icons.Outlined.Lightbulb, Res.string.markdown_alert_tip)
-    AlertKind.Important -> AlertStyle(
-        CStoriesColors.important,
-        CStoriesColors.importantBg,
-        Icons.Outlined.Feedback,
-        Res.string.markdown_alert_important,
-    )
-    AlertKind.Warning -> AlertStyle(
-        CStoriesColors.warning,
-        CStoriesColors.warningBg,
-        Icons.Outlined.WarningAmber,
-        Res.string.markdown_alert_warning,
-    )
-    AlertKind.Caution -> AlertStyle(CStoriesColors.error, CStoriesColors.errorBg, Icons.Outlined.Report, Res.string.markdown_alert_caution)
+    AlertKind.Note -> AlertStyle(CStoriesColors.info, Icons.Outlined.Info, Res.string.markdown_alert_note)
+    AlertKind.Tip -> AlertStyle(CStoriesColors.success, Icons.Outlined.Lightbulb, Res.string.markdown_alert_tip)
+    AlertKind.Important -> AlertStyle(CStoriesColors.important, Icons.Outlined.Feedback, Res.string.markdown_alert_important)
+    AlertKind.Warning -> AlertStyle(CStoriesColors.warning, Icons.Outlined.WarningAmber, Res.string.markdown_alert_warning)
+    AlertKind.Caution -> AlertStyle(CStoriesColors.error, Icons.Outlined.Report, Res.string.markdown_alert_caution)
 }
 
 @Composable
