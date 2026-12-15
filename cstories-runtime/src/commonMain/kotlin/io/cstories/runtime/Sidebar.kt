@@ -27,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -175,28 +174,17 @@ internal fun Sidebar(
 
 @Composable
 private fun ChangelogButton(onClick: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    Text(
+        text = stringResource(Res.string.sidebar_open_changelog),
+        color = CStoriesColors.primary,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.SemiBold,
         modifier = Modifier
             .clip(CircleShape)
             .background(CStoriesColors.primary.copy(alpha = 0.1f))
             .clickable(onClick = onClick)
-            .padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.NewReleases,
-            contentDescription = null,
-            tint = CStoriesColors.primary,
-            modifier = Modifier.size(12.dp),
-        )
-        Text(
-            text = stringResource(Res.string.sidebar_open_changelog),
-            color = CStoriesColors.primary,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
 }
 
 @Composable
