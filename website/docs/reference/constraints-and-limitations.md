@@ -35,6 +35,10 @@ The home page introduction is read from a file named exactly `CSTORIES.md`, at t
 `dev.cstories.gradle`. Its name and location can't be configured, and a `CSTORIES.md` file in another module (for
 example a components module) is ignored. See [Home page](/guides/home-page).
 
+The release notes are read from a file named exactly `CHANGELOG.md`, at the root of the same module, with one level-1
+heading per version. The `CHANGELOG.md` at the root of the build is not read. See
+[Show the release notes](/guides/home-page#show-the-release-notes).
+
 ## Theme wrappers
 
 The global theme wrapper is an accessible Kotlin `object` named exactly `CustomCStoriesThemeWrapper` implementing

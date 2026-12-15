@@ -37,6 +37,10 @@ L'introduction de la page d'accueil est lue depuis un fichier nommé exactement 
 qui applique `dev.cstories.gradle`. Son nom et son emplacement ne sont pas configurables, et un fichier `CSTORIES.md`
 placé dans un autre module (par exemple un module de composants) est ignoré. Voir [Page d'accueil](/guides/home-page).
 
+Les notes de version sont lues depuis un fichier nommé exactement `CHANGELOG.md`, à la racine du même module, avec un
+titre de niveau 1 par version. Le `CHANGELOG.md` à la racine du build n'est pas lu. Voir
+[Afficher les notes de version](/guides/home-page#afficher-les-notes-de-version).
+
 ## Wrappers de thème
 
 Le wrapper global est un `object` Kotlin accessible nommé exactement `CustomCStoriesThemeWrapper` qui implémente

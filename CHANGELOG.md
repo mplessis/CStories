@@ -7,6 +7,9 @@
 - The sidebar shows `<project> - vX.Y.Z` under the logo. The version is the `version` property of the `gradle.properties`
   of the module applying `dev.cstories.gradle`, falling back to the root `gradle.properties`. Nothing is shown when no
   version is declared.
+- Release notes: a `CHANGELOG.md` at the root of the module applying `dev.cstories.gradle`, with one level-1 heading
+  (`# 1.2.0`) per version, adds an icon next to the library version in the sidebar. Clicking it opens the release notes
+  in a dialog, the version matching the library version being marked as **Current**.
 
 ## 2.3.0
 
