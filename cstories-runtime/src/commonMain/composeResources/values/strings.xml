@@ -41,6 +41,11 @@
     <string name="docs_example_copy_button_copied_description">Copied example</string>
     <string name="docs_related_title">Related</string>
     <string name="docs_see_also_title">See also</string>
+    <string name="markdown_alert_note">Note</string>
+    <string name="markdown_alert_tip">Tip</string>
+    <string name="markdown_alert_important">Important</string>
+    <string name="markdown_alert_warning">Warning</string>
+    <string name="markdown_alert_caution">Caution</string>
     <plurals name="sidebar_group_story_count_description">
         <item quantity="one">%1$d story</item>
         <item quantity="other">%1$d stories</item>

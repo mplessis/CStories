@@ -247,6 +247,74 @@ class MarkdownTextTest {
         assertEquals(emptyList(), rendered.spanStyles)
     }
 
+    @Test
+    fun `parses a GitHub alert with a paragraph and a list`() {
+        val markdown = """
+            > [!WARNING]
+            > The following APIs are deprecated.
+            >
+            > - File picker: use `rememberLumenFilePickerLauncher`.
+            > - Drag and drop: use `Modifier.lumenFileDropTarget`.
+        """.trimIndent()
+
+        val blocks = parseMarkdownBlocks(markdown)
+
+        assertEquals(
+            listOf(
+                MarkdownBlock.Quote(
+                    AlertKind.Warning,
+                    listOf(
+                        MarkdownBlock.Paragraph("The following APIs are deprecated."),
+                        MarkdownBlock.ListItem(0, "File picker: use `rememberLumenFilePickerLauncher`."),
+                        MarkdownBlock.ListItem(0, "Drag and drop: use `Modifier.lumenFileDropTarget`."),
+                    ),
+                ),
+            ),
+            blocks,
+        )
+    }
+
+    @Test
+    fun `recognizes every alert type case insensitively`() {
+        val kinds = listOf("NOTE", "tip", "Important", "WARNING", "caution").map { type ->
+            (parseMarkdownBlocks("> [!$type]\n> Text").single() as MarkdownBlock.Quote).alert
+        }
+
+        assertEquals(AlertKind.entries, kinds)
+    }
+
+    @Test
+    fun `a blockquote without alert marker is a plain quote`() {
+        assertEquals(
+            listOf(MarkdownBlock.Quote(null, listOf(MarkdownBlock.Paragraph("Quoted text")))),
+            parseMarkdownBlocks("> Quoted text"),
+        )
+        assertEquals(
+            listOf(MarkdownBlock.Quote(null, listOf(MarkdownBlock.Paragraph("[!UNKNOWN] Text")))),
+            parseMarkdownBlocks("> [!UNKNOWN]\n> Text"),
+        )
+    }
+
+    @Test
+    fun `a blockquote ends at the first line without marker`() {
+        val blocks = parseMarkdownBlocks("> [!NOTE]\n> Inside\nOutside")
+
+        assertEquals(
+            listOf(
+                MarkdownBlock.Quote(AlertKind.Note, listOf(MarkdownBlock.Paragraph("Inside"))),
+                MarkdownBlock.Paragraph("Outside"),
+            ),
+            blocks,
+        )
+    }
+
+    @Test
+    fun `quote markers inside a code block stay code`() {
+        val blocks = parseMarkdownBlocks("```\n> not a quote\n```")
+
+        assertEquals(listOf(MarkdownBlock.CodeBlock(null, "> not a quote")), blocks)
+    }
+
     private enum class SpanStyleKind { Bold, Italic, Other }
 
     private fun androidx.compose.ui.text.SpanStyle.kind() = when {

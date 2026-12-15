@@ -13,11 +13,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.outlined.Feedback
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Report
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -31,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +54,11 @@ import io.cstories.runtime.resources.docs_example_copy_button_copied_description
 import io.cstories.runtime.resources.docs_example_copy_button_description
 import io.cstories.runtime.resources.docs_related_title
 import io.cstories.runtime.resources.docs_see_also_title
+import io.cstories.runtime.resources.markdown_alert_caution
+import io.cstories.runtime.resources.markdown_alert_important
+import io.cstories.runtime.resources.markdown_alert_note
+import io.cstories.runtime.resources.markdown_alert_tip
+import io.cstories.runtime.resources.markdown_alert_warning
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.text.LinkAnnotation
@@ -55,6 +67,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -133,6 +146,69 @@ private fun MarkdownBlockView(block: MarkdownBlock, onLink: (String) -> Unit) {
         is MarkdownBlock.Table -> MarkdownTable(block, onLink)
 
         is MarkdownBlock.CodeBlock -> MarkdownExampleCodeBlock(block.code)
+
+        is MarkdownBlock.Quote -> MarkdownQuote(block, onLink)
+    }
+}
+
+private class AlertStyle(val color: Color, val background: Color, val icon: ImageVector, val title: StringResource)
+
+private fun alertStyle(kind: AlertKind): AlertStyle = when (kind) {
+    AlertKind.Note -> AlertStyle(CStoriesColors.info, CStoriesColors.infoBg, Icons.Outlined.Info, Res.string.markdown_alert_note)
+    AlertKind.Tip -> AlertStyle(CStoriesColors.success, CStoriesColors.successBg, Icons.Outlined.Lightbulb, Res.string.markdown_alert_tip)
+    AlertKind.Important -> AlertStyle(
+        CStoriesColors.important,
+        CStoriesColors.importantBg,
+        Icons.Outlined.Feedback,
+        Res.string.markdown_alert_important,
+    )
+    AlertKind.Warning -> AlertStyle(
+        CStoriesColors.warning,
+        CStoriesColors.warningBg,
+        Icons.Outlined.WarningAmber,
+        Res.string.markdown_alert_warning,
+    )
+    AlertKind.Caution -> AlertStyle(CStoriesColors.error, CStoriesColors.errorBg, Icons.Outlined.Report, Res.string.markdown_alert_caution)
+}
+
+@Composable
+private fun MarkdownQuote(quote: MarkdownBlock.Quote, onLink: (String) -> Unit) {
+    val style = quote.alert?.let(::alertStyle)
+    val shape = RoundedCornerShape(6.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .height(IntrinsicSize.Min)
+            .clip(shape)
+            .background(style?.background ?: CStoriesColors.surfaceMuted),
+    ) {
+        Box(modifier = Modifier.width(3.dp).fillMaxHeight().background(style?.color ?: CStoriesColors.border))
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (style != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = style.icon,
+                        contentDescription = null,
+                        tint = style.color,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = stringResource(style.title),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        color = style.color,
+                    )
+                }
+            }
+            quote.blocks.forEach { MarkdownBlockView(it, onLink) }
+        }
     }
 }
 
@@ -327,7 +403,13 @@ internal sealed interface MarkdownBlock {
 
     /** A fenced ` ```language ` … ` ``` ` code block, rendered with [CodeBlock]'s Kotlin syntax highlighting. */
     data class CodeBlock(val language: String?, val code: String) : MarkdownBlock
+
+    /** A `>` blockquote, rendered as a GitHub alert when its first line is `[!NOTE]`, `[!WARNING]`… */
+    data class Quote(val alert: AlertKind?, val blocks: List<MarkdownBlock>) : MarkdownBlock
 }
+
+/** GitHub alert types, introduced by `> [!TYPE]` on the first line of a blockquote. */
+internal enum class AlertKind { Note, Tip, Important, Warning, Caution }
 
 /**
  * Display-level grouping of [MarkdownBlock]s, so the `See also` list and the
@@ -513,6 +595,12 @@ internal fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
 
     var codeFenceLanguage: String? = null
     var codeFenceLines: MutableList<String>? = null
+    var quoteLines: MutableList<String>? = null
+
+    fun flushQuote() {
+        quoteLines?.let { blocks += parseQuote(it) }
+        quoteLines = null
+    }
 
     markdown.lines().forEach { rawLine ->
         val activeFenceLines = codeFenceLines
@@ -527,6 +615,16 @@ internal fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
             }
             return@forEach
         }
+
+        val quoteLine = rawLine.trimStart()
+        if (quoteLine.startsWith(">")) {
+            flushParagraph()
+            flushTable()
+            val content = quoteLine.removePrefix(">")
+            (quoteLines ?: mutableListOf<String>().also { quoteLines = it }) += content.removePrefix(" ")
+            return@forEach
+        }
+        flushQuote()
 
         val openingMatch = codeFenceRegex.find(rawLine.trim())
         if (openingMatch != null) {
@@ -581,11 +679,22 @@ internal fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
             }
         }
     }
+    flushQuote()
     flushParagraph()
     flushTable()
     codeFenceLines?.let { blocks += MarkdownBlock.CodeBlock(codeFenceLanguage, it.joinToString("\n")) }
 
     return renumberOrderedLists(blocks)
+}
+
+private val alertMarkerRegex = Regex("^\\[!(\\w+)]\\s*$")
+
+/** Builds a [MarkdownBlock.Quote] from the blockquote [lines], stripped of their `>` prefix. */
+private fun parseQuote(lines: List<String>): MarkdownBlock.Quote {
+    val marker = lines.firstOrNull()?.trim()?.let { alertMarkerRegex.matchEntire(it) }
+    val alert = marker?.let { match -> AlertKind.entries.firstOrNull { it.name.equals(match.groupValues[1], ignoreCase = true) } }
+    val content = if (alert != null) lines.drop(1) else lines
+    return MarkdownBlock.Quote(alert, parseMarkdownBlocks(content.joinToString("\n")))
 }
 
 /**
