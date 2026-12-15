@@ -1,10 +1,16 @@
 # 1.0.0
 
+> [!WARNING]
+> `DemoButton(enabled = …)` is deprecated and will be removed in 2.0.0. Use `DemoButton(state = …)`.
+
 ### Added
 
 - `DemoButton` with `Primary`, `Secondary` and `Ghost` variants.
 - `StatusTone` to pick colors from what a status means.
 - Device previews stories in the `Runtime` collection.
+
+> [!TIP]
+> Browse the [CStories documentation](https://www.cstories.dev/docs/) to write your own stories.
 
 # 0.2.0
 
