@@ -71,8 +71,9 @@ Other files (for example in intermediate directories) are not read. Without any 
 
 ## Show the release notes
 
-Create a `CHANGELOG.md` file at the root of the module that applies `dev.cstories.gradle`, next to `CSTORIES.md`. An
-icon then appears next to the library version in the sidebar: clicking it opens the release notes in a dialog.
+Create a `CHANGELOG.md` file at the root of the module that applies `dev.cstories.gradle`, next to `CSTORIES.md`. A
+**Release notes** button then appears next to the library version in the sidebar: clicking it opens the release notes
+in a dialog.
 
 Each level-1 heading (`# `) starts a version, from the most recent to the oldest. Use level-2 or level-3 headings
 inside a version:
@@ -95,5 +96,5 @@ The version whose heading matches the library version (ignoring a `v` prefix and
 `# [1.4.0] - 2026-12-01`) is highlighted with a **Current** badge. Text before the first heading is shown at the top of
 the dialog. Headings inside fenced code blocks are ignored.
 
-The file is optional: without it, no icon is displayed. Like `CSTORIES.md`, its name and location are fixed (a
+The file is optional: without it, no button is displayed. Like `CSTORIES.md`, its name and location are fixed (a
 `CHANGELOG.md` at the root of the build is not read), and it is read when the catalog is built.
