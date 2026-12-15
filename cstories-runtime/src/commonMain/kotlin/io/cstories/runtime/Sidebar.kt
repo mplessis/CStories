@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -62,6 +63,7 @@ import io.cstories.runtime.resources.promo_watch_button
 import io.cstories.runtime.resources.sidebar_group_story_count_description
 import io.cstories.runtime.resources.sidebar_library_version
 import io.cstories.runtime.resources.sidebar_library_version_number
+import io.cstories.runtime.resources.sidebar_open_changelog
 import io.cstories.runtime.resources.sidebar_search_placeholder
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -108,6 +110,7 @@ internal fun Sidebar(
     libraryName: String? = null,
     libraryVersion: String? = null,
     showWatchModePromo: Boolean = true,
+    onChangelogClick: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -115,13 +118,22 @@ internal fun Sidebar(
             .padding(horizontal = 14.dp, vertical = 20.dp),
     ) {
         Brand(onClick = onHomeClick)
-        libraryVersionLabel(libraryName, libraryVersion)?.let { label ->
+        val versionLabel = libraryVersionLabel(libraryName, libraryVersion)
+        if (versionLabel != null || onChangelogClick != null) {
             Spacer(Modifier.height(6.dp))
-            Text(
-                text = label,
-                color = CStoriesColors.textMuted,
-                fontSize = 12.sp,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                versionLabel?.let { label ->
+                    Text(
+                        text = label,
+                        color = CStoriesColors.textMuted,
+                        fontSize = 12.sp,
+                    )
+                }
+                onChangelogClick?.let { ChangelogButton(onClick = it) }
+            }
         }
         Spacer(Modifier.height(18.dp))
         SearchField(
@@ -155,6 +167,20 @@ internal fun Sidebar(
             PromoCard()
         }
     }
+}
+
+@Composable
+private fun ChangelogButton(onClick: () -> Unit) {
+    Icon(
+        imageVector = Icons.Outlined.NewReleases,
+        contentDescription = stringResource(Res.string.sidebar_open_changelog),
+        tint = CStoriesColors.primary,
+        modifier = Modifier
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+            .padding(3.dp)
+            .size(14.dp),
+    )
 }
 
 @Composable

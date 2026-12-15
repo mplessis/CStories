@@ -17,6 +17,11 @@
     <string name="sidebar_search_placeholder">Search for a story…</string>
     <string name="sidebar_library_version">%1$s - %2$s</string>
     <string name="sidebar_library_version_number">v%1$s</string>
+    <string name="sidebar_open_changelog">Open the release notes</string>
+
+    <string name="changelog_title">Release notes</string>
+    <string name="changelog_close">Close the release notes</string>
+    <string name="changelog_current">Current</string>
 
     <string name="promo_title">Watch mode</string>
     <string name="promo_description">The %1$s command automatically rebuilds the catalog whenever a story changes. Copy and run it in your terminal from the project's root directory.

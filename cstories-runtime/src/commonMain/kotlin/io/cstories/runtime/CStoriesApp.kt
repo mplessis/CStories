@@ -50,6 +50,7 @@ fun CStoriesApp(
     libraryName: String? = null,
     libraryVersion: String? = null,
     showWatchModePromo: Boolean = true,
+    changelogMarkdown: String? = null,
 ) {
     val tree = remember(stories) { buildTree(stories) }
     var query by remember { mutableStateOf("") }
@@ -60,6 +61,8 @@ fun CStoriesApp(
     var isCanvasDark by remember { mutableStateOf(false) }
     var canvasBackgroundStyle by remember { mutableStateOf(CanvasBackgroundStyle.Solid) }
     var sidebarWidth by remember { mutableStateOf(loadSidebarWidth()?.dp ?: SidebarDefaultWidth) }
+    var isChangelogOpen by remember { mutableStateOf(false) }
+    val changelog = changelogMarkdown?.takeIf { it.isNotBlank() }
 
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = CStoriesColors.pageBg) {
@@ -83,6 +86,7 @@ fun CStoriesApp(
                         libraryName = libraryName,
                         libraryVersion = libraryVersion,
                         showWatchModePromo = showWatchModePromo,
+                        onChangelogClick = changelog?.let { { isChangelogOpen = true } },
                         modifier = Modifier
                             .width(effectiveSidebarWidth)
                             .fillMaxHeight(),
@@ -177,6 +181,13 @@ fun CStoriesApp(
                         }
                     }
                 }
+            }
+            if (isChangelogOpen && changelog != null) {
+                ChangelogDialog(
+                    changelogMarkdown = changelog,
+                    libraryVersion = libraryVersion,
+                    onDismiss = { isChangelogOpen = false },
+                )
             }
         }
     }
