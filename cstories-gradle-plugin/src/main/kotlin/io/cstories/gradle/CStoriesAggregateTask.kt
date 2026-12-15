@@ -61,6 +61,15 @@ abstract class CStoriesAggregateTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val homeMarkdownFile: ConfigurableFileCollection
 
+    /**
+     * Candidate location of the optional `CHANGELOG.md` release notes, one
+     * level-1 heading per version. Declared as a file collection for the same
+     * reasons as [homeMarkdownFile].
+     */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val changelogFile: ConfigurableFileCollection
+
     /** Name of the documented library, displayed with its version in the catalog sidebar. */
     @get:Optional
     @get:Input
@@ -95,7 +104,8 @@ abstract class CStoriesAggregateTask : DefaultTask() {
 
         val packagePath = packageName.get().replace('.', '/')
         val homeMarkdown = homeMarkdownFile.files.firstOrNull(File::isFile)?.readText()
-        val registrySource = buildRegistrySource(registries, homeMarkdown, readLibraryVersion())
+        val changelogMarkdown = changelogFile.files.firstOrNull(File::isFile)?.readText()
+        val registrySource = buildRegistrySource(registries, homeMarkdown, changelogMarkdown, readLibraryVersion())
 
         if (generateWasmJsEntryPoint.get()) {
             val wasmJsKotlinDir = File(wasmJsOutputDirectory.get().asFile, packagePath).apply { mkdirs() }
@@ -154,7 +164,12 @@ abstract class CStoriesAggregateTask : DefaultTask() {
             }
             .firstOrNull()
 
-    private fun buildRegistrySource(registries: List<String>, homeMarkdown: String?, libraryVersion: String?): String {
+    private fun buildRegistrySource(
+        registries: List<String>,
+        homeMarkdown: String?,
+        changelogMarkdown: String?,
+        libraryVersion: String?,
+    ): String {
         val entriesInitializer = if (registries.isEmpty()) {
             "emptyList()"
         } else {
@@ -170,7 +185,9 @@ abstract class CStoriesAggregateTask : DefaultTask() {
             |    val entries: List<StoryEntry> =
             |        $entriesInitializer
             |
-            |    val homeMarkdown: String? = ${homeMarkdownInitializer(homeMarkdown)}
+            |    val homeMarkdown: String? = ${markdownInitializer(homeMarkdown)}
+            |
+            |    val changelogMarkdown: String? = ${markdownInitializer(changelogMarkdown)}
             |
             |    val libraryName: String? = ${nullableStringLiteral(libraryName.orNull)}
             |
@@ -183,14 +200,14 @@ abstract class CStoriesAggregateTask : DefaultTask() {
         value?.let { "\"${it.escapeKotlinString()}\"" } ?: "null"
 
     /**
-     * Kotlin expression for the home page Markdown. The text is split into
+     * Kotlin expression for an embedded Markdown file. The text is split into
      * several string literals joined at runtime, because a single JVM string
      * constant is limited to 65535 bytes.
      */
-    private fun homeMarkdownInitializer(homeMarkdown: String?): String {
-        if (homeMarkdown == null) return "null"
-        val literals = homeMarkdown
-            .chunked(HOME_MARKDOWN_CHUNK_SIZE)
+    private fun markdownInitializer(markdown: String?): String {
+        if (markdown == null) return "null"
+        val literals = markdown
+            .chunked(MARKDOWN_CHUNK_SIZE)
             .joinToString(", ") { chunk -> "\"${chunk.escapeKotlinString()}\"" }
         return "listOf($literals).joinToString(\"\")"
     }
@@ -215,6 +232,7 @@ abstract class CStoriesAggregateTask : DefaultTask() {
             |            libraryName = AllStoriesRegistry.libraryName,
             |            libraryVersion = AllStoriesRegistry.libraryVersion,
             |            showWatchModePromo = ${showWatchModePromo.get()},
+            |            changelogMarkdown = AllStoriesRegistry.changelogMarkdown,
             |        )
             |    }
             |}
@@ -256,6 +274,7 @@ abstract class CStoriesAggregateTask : DefaultTask() {
             |                homeMarkdown = AllStoriesRegistry.homeMarkdown,
             |                libraryName = AllStoriesRegistry.libraryName,
             |                libraryVersion = AllStoriesRegistry.libraryVersion,
+            |                changelogMarkdown = AllStoriesRegistry.changelogMarkdown,
             |            )
             |        }
             |    }
@@ -319,7 +338,7 @@ abstract class CStoriesAggregateTask : DefaultTask() {
         const val FAVICON_FILE_NAME = "favicon.png"
         const val REGISTRIES_MANIFEST_PATH = "META-INF/cstories/registries.txt"
         const val THEME_WRAPPER_MANIFEST_PATH = "META-INF/cstories/theme-wrapper.txt"
-        const val HOME_MARKDOWN_CHUNK_SIZE = 8_000
+        const val MARKDOWN_CHUNK_SIZE = 8_000
         const val VERSION_PROPERTY = "version"
         const val UNSPECIFIED_VERSION = "unspecified"
     }

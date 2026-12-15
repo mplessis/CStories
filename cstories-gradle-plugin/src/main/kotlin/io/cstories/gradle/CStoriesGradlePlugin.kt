@@ -119,6 +119,7 @@ class CStoriesGradlePlugin : Plugin<Project> {
             applicationName.set("CStories - ${project.rootProject.name}")
             jsBundleBaseName.set(project.name)
             homeMarkdownFile.from(project.layout.projectDirectory.file(HOME_MARKDOWN_FILE_NAME))
+            changelogFile.from(project.layout.projectDirectory.file(CHANGELOG_FILE_NAME))
             libraryName.set(project.rootProject.name)
             versionPropertiesFiles.from(
                 project.layout.projectDirectory.file(GRADLE_PROPERTIES_FILE_NAME),
@@ -313,4 +314,5 @@ private const val WEB_RESOURCES_PATH = "generated/cstories/wasmJsMain/resources"
 
 /** Optional home page introduction, read from the root of the stories module. */
 private const val HOME_MARKDOWN_FILE_NAME = "CSTORIES.md"
+private const val CHANGELOG_FILE_NAME = "CHANGELOG.md"
 private const val GRADLE_PROPERTIES_FILE_NAME = "gradle.properties"
