@@ -77,8 +77,9 @@ import org.jetbrains.compose.resources.stringResource
  * indentation, CommonMark-style renumbering), pipe tables
  * (`| Header | ... |` with a `| --- | ... |` separator row, cells may embed
  * `<br>` for multi-line content), inline `` `code` ``, `**bold**` / `__bold__`,
- * `*italic*` / `_italic_` spans, and
- * `[label](#anchor)` links scrolling to a `### {#anchor} Title` heading.
+ * `*italic*` / `_italic_` spans, `[label](#anchor)` links scrolling to a
+ * `### {#anchor} Title` heading, `[label](https://…)` / `<https://…>` external
+ * links, and `>` blockquotes with GitHub alerts (`> [!NOTE]`, `> [!WARNING]`…).
  * Deliberately hand-rolled (no third-party lib) to stay Kotlin/Wasm-friendly.
  */
 @Composable
@@ -509,7 +510,11 @@ private val anchorRevealRect = Rect(0f, 0f, 1f, 100_000f)
 
 private val orderedItemRegex = Regex("^(\\d{1,9})[.)]\\s+(\\S.*)$")
 private val headingAnchorRegex = Regex("^\\{#([^}\\s]+)}")
-private val inlineLinkRegex = Regex("^\\[([^]]+)]\\(#([^)\\s]+)\\)")
+private val inlineLinkRegex = Regex("^\\[([^]]+)]\\(([^)\\s]+)\\)")
+private val autolinkRegex = Regex("^<((?:https?://|mailto:)[^>\\s]+)>")
+
+private fun isExternalUrl(target: String): Boolean =
+    target.startsWith("https://") || target.startsWith("http://") || target.startsWith("mailto:")
 
 private fun classifyLine(line: String): MarkdownLine {
     if (line.isBlank()) return MarkdownLine.Blank
@@ -731,18 +736,36 @@ internal fun renderInline(text: String, onLink: ((String) -> Unit)? = null): Ann
     var i = 0
     while (i < text.length) {
         val link = if (text[i] == '[') inlineLinkRegex.find(text.substring(i)) else null
+        val autolink = if (text[i] == '<') autolinkRegex.find(text.substring(i)) else null
         when {
             link != null -> {
-                val anchor = link.groupValues[2]
+                val target = link.groupValues[2]
                 val label = renderInline(link.groupValues[1])
-                if (onLink != null) {
-                    pushLink(LinkAnnotation.Clickable(tag = anchor, styles = linkStyles) { onLink(anchor) })
-                    append(label)
-                    pop()
-                } else {
-                    append(label)
+                val anchor = target.removePrefix("#").takeIf { target.startsWith("#") && it.isNotEmpty() }
+                when {
+                    anchor != null && onLink != null -> {
+                        pushLink(LinkAnnotation.Clickable(tag = anchor, styles = linkStyles) { onLink(anchor) })
+                        append(label)
+                        pop()
+                    }
+
+                    isExternalUrl(target) -> {
+                        pushLink(LinkAnnotation.Url(target, linkStyles))
+                        append(label)
+                        pop()
+                    }
+
+                    else -> append(label)
                 }
                 i += link.value.length
+            }
+
+            autolink != null -> {
+                val url = autolink.groupValues[1]
+                pushLink(LinkAnnotation.Url(url, linkStyles))
+                append(url)
+                pop()
+                i += autolink.value.length
             }
 
             text.startsWith(REQUIRED_MARKER, i) -> {
@@ -783,7 +806,7 @@ internal fun renderInline(text: String, onLink: ((String) -> Unit)? = null): Ann
     }
 }
 
-private const val inlineSpecialChars = "*_`[\u00A4"
+private const val inlineSpecialChars = "*_`[<\u00A4"
 
 private class Emphasis(val style: SpanStyle, val contentStart: Int, val contentEnd: Int, val end: Int)
 

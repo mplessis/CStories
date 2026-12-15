@@ -1,5 +1,6 @@
 package io.cstories.runtime
 
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import kotlin.test.Test
@@ -313,6 +314,39 @@ class MarkdownTextTest {
         val blocks = parseMarkdownBlocks("```\n> not a quote\n```")
 
         assertEquals(listOf(MarkdownBlock.CodeBlock(null, "> not a quote")), blocks)
+    }
+
+    @Test
+    fun `renders external links as url annotations`() {
+        val rendered = renderInline("See [the docs](https://example.com/docs), <https://kotl.in> or [mail](mailto:a@b.c).")
+
+        assertEquals("See the docs, https://kotl.in or mail.", rendered.text)
+        assertEquals(
+            listOf(
+                "the docs" to "https://example.com/docs",
+                "https://kotl.in" to "https://kotl.in",
+                "mail" to "mailto:a@b.c",
+            ),
+            rendered.getLinkAnnotations(0, rendered.length).map {
+                rendered.text.substring(it.start, it.end) to (it.item as LinkAnnotation.Url).url
+            },
+        )
+    }
+
+    @Test
+    fun `anchor links stay clickable anchors`() {
+        val rendered = renderInline("[Tab](#TabItem)", onLink = {})
+
+        val link = rendered.getLinkAnnotations(0, rendered.length).single().item
+        assertEquals("TabItem", (link as LinkAnnotation.Clickable).tag)
+    }
+
+    @Test
+    fun `unsupported link targets render their label only`() {
+        val rendered = renderInline("[guide](./guide.md) and <String>")
+
+        assertEquals("guide and <String>", rendered.text)
+        assertEquals(emptyList(), rendered.getLinkAnnotations(0, rendered.length))
     }
 
     private enum class SpanStyleKind { Bold, Italic, Other }
