@@ -595,6 +595,7 @@ internal fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
     var codeFenceLanguage: String? = null
     var codeFenceLines: MutableList<String>? = null
     var quoteLines: MutableList<String>? = null
+    var listItemOpen = false
 
     fun flushQuote() {
         quoteLines?.let { blocks += parseQuote(it) }
@@ -638,6 +639,7 @@ internal fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
             is MarkdownLine.Blank -> {
                 flushParagraph()
                 flushTable()
+                listItemOpen = false
             }
 
             is MarkdownLine.Heading -> {
@@ -650,6 +652,8 @@ internal fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
                 flushParagraph()
                 flushTable()
                 blocks += MarkdownBlock.ListItem(line.indent, line.text, line.number)
+                listItemOpen = true
+                return@forEach
             }
 
             is MarkdownLine.TableRow -> {
@@ -674,9 +678,16 @@ internal fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
 
             is MarkdownLine.Text -> {
                 flushTable()
+                val item = blocks.lastOrNull()
+                if (listItemOpen && item is MarkdownBlock.ListItem) {
+                    // Continuation line of a list item wrapped in the source.
+                    blocks[blocks.lastIndex] = item.copy(text = "${item.text} ${line.text}")
+                    return@forEach
+                }
                 paragraphBuffer += line.text
             }
         }
+        listItemOpen = false
     }
     flushQuote()
     flushParagraph()

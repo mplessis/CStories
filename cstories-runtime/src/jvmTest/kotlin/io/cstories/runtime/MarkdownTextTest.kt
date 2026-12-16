@@ -217,6 +217,23 @@ class MarkdownTextTest {
     }
 
     @Test
+    fun `joins wrapped continuation lines into their list item`() {
+        val markdown = "- first part\n  second part\n1. one\n   more\n  - nested\n    tail\n\nText."
+
+        val blocks = parseMarkdownBlocks(markdown)
+
+        assertEquals(
+            listOf(
+                MarkdownBlock.ListItem(0, "first part second part"),
+                MarkdownBlock.ListItem(0, "one more", ordinal = 1),
+                MarkdownBlock.ListItem(1, "nested tail"),
+                MarkdownBlock.Paragraph("Text."),
+            ),
+            blocks,
+        )
+    }
+
+    @Test
     fun `renders star and underscore emphasis`() {
         val rendered = renderInline("*a* _b_ __c__ **d**")
 
