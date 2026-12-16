@@ -5,7 +5,14 @@
 
 ### Added
 
-- `DemoButton` with `Primary`, `Secondary` and `Ghost` variants.
+- `DemoButton` with `Primary`, `Secondary` and `Ghost` variants. Each variant follows the design
+  system colors, keeps
+  a minimum touch target of 48 dp, and shows a pressed state on mouse, touch and keyboard
+  interactions so long
+  release notes stay readable when they wrap.
+- Nested items wrap too: `Ghost` has no background and only shows its border on hover, which makes
+  it a good fit
+  for secondary actions placed next to a `Primary` button.
 - `StatusTone` to pick colors from what a status means.
 - Device previews stories in the `Runtime` collection.
 
@@ -16,7 +23,10 @@
 
 ### Changed
 
-- Components now accept a `modifier` as their first optional parameter.
+1. Components now accept a `modifier` as their first optional parameter, so callers can set padding,
+   size or
+   semantics without wrapping the component in an extra `Box`.
+2. `DemoTextField` placeholder color now uses the muted text token.
 
 ### Fixed
 
